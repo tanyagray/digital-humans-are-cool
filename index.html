@@ -200,6 +200,120 @@
     .cm-bl { bottom:0; left:0; border-width:0 0 2px 2px; }
     .cm-br { bottom:0; right:0; border-width:0 2px 2px 0; }
 
+    /* ── INTERACTIVE DIGITAL HUMAN ── */
+    .dh-frame { aspect-ratio: unset; }
+
+    .dh-card {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    .dh-face { position: relative; flex-shrink: 0; }
+    .dh-face svg { display: block; width: 100%; height: auto; }
+
+    /* Card glow states */
+    .dh-card.listening {
+      box-shadow: 0 0 0 1px rgba(6,182,212,.5), 0 0 30px rgba(6,182,212,.1);
+      border-color: rgba(6,182,212,.4);
+    }
+    .dh-card.speaking {
+      box-shadow: 0 0 0 1px rgba(201,168,76,.4), 0 0 30px rgba(201,168,76,.08);
+      border-color: rgba(201,168,76,.35);
+    }
+
+    /* Control strip */
+    .dh-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--edge);
+      background: rgba(8,8,14,.7);
+    }
+    .dh-mic-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,.4);
+      background: rgba(201,168,76,.06);
+      color: var(--gold);
+      cursor: pointer;
+      display: flex; align-items:center; justify-content:center;
+      flex-shrink: 0;
+      transition: all .2s;
+      position: relative;
+    }
+    .dh-mic-btn:hover { background: rgba(201,168,76,.14); }
+    .dh-mic-btn.listening {
+      border-color: rgba(6,182,212,.7);
+      background: rgba(6,182,212,.12);
+      color: rgb(6,182,212);
+      animation: micRing 1.2s ease-in-out infinite;
+    }
+    .dh-mic-btn.speaking {
+      border-color: rgba(201,168,76,.7);
+      background: rgba(201,168,76,.12);
+    }
+    .dh-mic-btn:disabled { opacity:.4; cursor:not-allowed; }
+    @keyframes micRing {
+      0%,100% { box-shadow: 0 0 0 0 rgba(6,182,212,.4); }
+      50%      { box-shadow: 0 0 0 8px rgba(6,182,212,0); }
+    }
+
+    .dh-info { flex: 1; min-width: 0; overflow: hidden; }
+    .dh-status-text {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .dh-status-text.listening-st { color: rgb(6,182,212); }
+    .dh-status-text.speaking-st  { color: var(--gold); }
+
+    .dh-transcript {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      min-height: 16px;
+      font-style: italic;
+    }
+
+    /* Waveform bars */
+    .dh-bars {
+      display: flex;
+      gap: 2px;
+      height: 22px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .dh-bars span {
+      display: block;
+      width: 2px;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 1px;
+      transition: height .1s;
+    }
+    .dh-bars.active span {
+      animation: barDance var(--spd, .7s) ease-in-out infinite var(--dly, 0s) alternate;
+    }
+    @keyframes barDance {
+      from { height: 2px; }
+      to   { height: var(--h, 14px); }
+    }
+
+    /* No-speech fallback notice */
+    .dh-no-speech {
+      font-size: 11px; color: var(--muted);
+      padding: 10px 18px;
+      border-top: 1px solid var(--edge);
+      text-align: center;
+      display: none;
+    }
+
     /* ── SOCIAL PROOF BAR ── */
     #social-proof {
       border-top:1px solid var(--edge);
@@ -595,156 +709,193 @@
 
     <div class="hero-right">
       <div class="dh-frame">
-        <div class="dh-card">
+        <div class="dh-card" id="dh-card">
           <div class="corner-mark cm-tl"></div>
           <div class="corner-mark cm-tr"></div>
-          <div class="corner-mark cm-bl"></div>
-          <div class="corner-mark cm-br"></div>
 
-          <!-- Digital human illustration -->
-          <svg viewBox="0 0 440 588" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="bgG" cx="50%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#1e1830"/>
-                <stop offset="100%" stop-color="#0d0d12"/>
-              </radialGradient>
-              <radialGradient id="skinG" cx="40%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#f5c9a0"/>
-                <stop offset="100%" stop-color="#d4945f"/>
-              </radialGradient>
-              <radialGradient id="hairG" cx="50%" cy="0%" r="80%">
-                <stop offset="0%" stop-color="#3d2a1a"/>
-                <stop offset="100%" stop-color="#1a0e08"/>
-              </radialGradient>
-              <linearGradient id="clothG" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#1a1a2e"/>
-                <stop offset="100%" stop-color="#0f0f1a"/>
-              </linearGradient>
-              <radialGradient id="irisG" cx="30%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#c9a84c"/>
-                <stop offset="100%" stop-color="#7c5c1a"/>
-              </radialGradient>
-              <filter id="glow">
-                <feGaussianBlur stdDeviation="4" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="60%" stop-color="transparent"/>
-                <stop offset="100%" stop-color="#141418"/>
-              </linearGradient>
-            </defs>
+          <!-- Animated digital human face -->
+          <div class="dh-face">
+            <svg id="dh-svg" viewBox="0 0 440 520" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bgG" cx="50%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#1e1830"/>
+                  <stop offset="100%" stop-color="#0d0d12"/>
+                </radialGradient>
+                <radialGradient id="skinG" cx="40%" cy="35%" r="70%">
+                  <stop offset="0%" stop-color="#f5c9a0"/>
+                  <stop offset="100%" stop-color="#d4945f"/>
+                </radialGradient>
+                <radialGradient id="hairG" cx="50%" cy="0%" r="80%">
+                  <stop offset="0%" stop-color="#3d2a1a"/>
+                  <stop offset="100%" stop-color="#1a0e08"/>
+                </radialGradient>
+                <linearGradient id="clothG" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1a1a2e"/>
+                  <stop offset="100%" stop-color="#0f0f1a"/>
+                </linearGradient>
+                <radialGradient id="irisG" cx="30%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#c9a84c"/>
+                  <stop offset="100%" stop-color="#7c5c1a"/>
+                </radialGradient>
+                <radialGradient id="irisListenG" cx="30%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#6ee7f7"/>
+                  <stop offset="100%" stop-color="#0e7490"/>
+                </radialGradient>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="55%" stop-color="transparent"/>
+                  <stop offset="100%" stop-color="#141418"/>
+                </linearGradient>
+              </defs>
 
-            <!-- Background -->
-            <rect width="440" height="588" fill="url(#bgG)"/>
+              <!-- Background -->
+              <rect width="440" height="520" fill="url(#bgG)"/>
 
-            <!-- Ambient glow behind figure -->
-            <ellipse cx="220" cy="300" rx="160" ry="220" fill="rgba(201,168,76,.04)" filter="url(#glow)"/>
-            <ellipse cx="220" cy="200" rx="100" ry="120" fill="rgba(139,92,246,.05)"/>
+              <!-- Grid -->
+              <g opacity=".07" stroke="#c9a84c" stroke-width=".5">
+                <line x1="0" y1="100" x2="440" y2="100"/><line x1="0" y1="200" x2="440" y2="200"/>
+                <line x1="0" y1="300" x2="440" y2="300"/><line x1="0" y1="400" x2="440" y2="400"/>
+                <line x1="100" y1="0" x2="100" y2="520"/><line x1="220" y1="0" x2="220" y2="520"/>
+                <line x1="340" y1="0" x2="340" y2="520"/>
+              </g>
 
-            <!-- Subtle grid lines in background -->
-            <g opacity=".08" stroke="#c9a84c" stroke-width=".5">
-              <line x1="0" y1="100" x2="440" y2="100"/>
-              <line x1="0" y1="200" x2="440" y2="200"/>
-              <line x1="0" y1="300" x2="440" y2="300"/>
-              <line x1="0" y1="400" x2="440" y2="400"/>
-              <line x1="0" y1="500" x2="440" y2="500"/>
-              <line x1="100" y1="0" x2="100" y2="588"/>
-              <line x1="220" y1="0" x2="220" y2="588"/>
-              <line x1="340" y1="0" x2="340" y2="588"/>
-            </g>
+              <!-- Listening ring (teal, shown when listening) -->
+              <g id="dh-listen-ring" opacity="0" style="transition:opacity .4s">
+                <circle cx="220" cy="220" r="108" fill="none" stroke="rgba(6,182,212,.35)" stroke-width="1.5" stroke-dasharray="8,5">
+                  <animateTransform attributeName="transform" type="rotate" from="0 220 220" to="360 220 220" dur="5s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="220" cy="220" r="120" fill="none" stroke="rgba(6,182,212,.18)" stroke-width="1" stroke-dasharray="3,9">
+                  <animateTransform attributeName="transform" type="rotate" from="360 220 220" to="0 220 220" dur="9s" repeatCount="indefinite"/>
+                </circle>
+              </g>
 
-            <!-- Body / torso -->
-            <path d="M110 420 Q120 380 140 360 L180 340 L260 340 L300 360 Q320 380 330 420 L340 588 L100 588 Z" fill="url(#clothG)"/>
+              <!-- Speaking aura (gold, shown when speaking) -->
+              <ellipse id="dh-speak-aura" cx="220" cy="260" rx="140" ry="180"
+                       fill="rgba(201,168,76,.04)" opacity="0" style="transition:opacity .4s"/>
 
-            <!-- Collar -->
-            <path d="M190 345 L220 370 L250 345 L260 340 L220 355 L180 340 Z" fill="rgba(255,255,255,.06)"/>
+              <!-- Body -->
+              <path d="M110 380 Q120 350 140 330 L180 312 L260 312 L300 330 Q320 350 330 380 L340 520 L100 520 Z" fill="url(#clothG)"/>
+              <polygon points="190,316 220,340 250,316 260,312 220,328 180,312" fill="rgba(255,255,255,.06)"/>
+              <!-- Neck -->
+              <rect x="200" y="288" width="40" height="30" rx="8" fill="url(#skinG)"/>
 
-            <!-- Neck -->
-            <rect x="200" y="315" width="40" height="32" rx="8" fill="url(#skinG)"/>
+              <!-- HEAD GROUP — subtle breathing translateY -->
+              <g id="dh-head">
+                <!-- Face -->
+                <ellipse cx="220" cy="212" rx="76" ry="88" fill="url(#skinG)"/>
+                <!-- Hair -->
+                <ellipse cx="220" cy="144" rx="80" ry="42" fill="url(#hairG)"/>
+                <path d="M144 190 Q136 172 140 150 Q150 120 180 124 L144 190Z" fill="url(#hairG)"/>
+                <path d="M296 190 Q304 172 300 150 Q290 120 260 124 L296 190Z" fill="url(#hairG)"/>
+                <!-- Ears -->
+                <ellipse cx="146" cy="214" rx="12" ry="16" fill="#d4945f"/>
+                <ellipse cx="294" cy="214" rx="12" ry="16" fill="#d4945f"/>
 
-            <!-- Head -->
-            <ellipse cx="220" cy="240" rx="76" ry="88" fill="url(#skinG)"/>
+                <!-- Eye socket shadows -->
+                <ellipse cx="193" cy="210" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
+                <ellipse cx="247" cy="210" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
 
-            <!-- Hair — layered for depth -->
-            <ellipse cx="220" cy="172" rx="80" ry="42" fill="url(#hairG)"/>
-            <path d="M144 218 Q136 200 140 178 Q150 148 180 152 L144 218Z" fill="url(#hairG)"/>
-            <path d="M296 218 Q304 200 300 178 Q290 148 260 152 L296 218Z" fill="url(#hairG)"/>
-            <path d="M150 200 Q145 185 148 168 Q158 150 180 148" stroke="#2a1a0e" stroke-width="2" fill="none"/>
+                <!-- LEFT EYE -->
+                <ellipse cx="193" cy="209" rx="16" ry="11" fill="#f0ede8"/>
+                <circle  cx="193" cy="209" r="8"   id="dh-iris-l" fill="url(#irisG)"/>
+                <circle  cx="193" cy="209" r="4.5" fill="#110a02"/>
+                <circle  cx="196" cy="206" r="2"   fill="rgba(255,255,255,.75)"/>
+                <circle  cx="191" cy="212" r="1"   fill="rgba(255,255,255,.35)"/>
+                <circle  cx="193" cy="209" r="9.5" fill="none" id="dh-iris-glow-l"
+                         stroke="rgba(201,168,76,.3)" stroke-width="1.2"/>
+                <!-- Left eyelid (height animates 0→22 for blink) -->
+                <rect id="dh-eyelid-l" x="177" y="198" width="32" height="0" fill="#e0a070" rx="2"/>
 
-            <!-- Ear left -->
-            <ellipse cx="146" cy="242" rx="12" ry="16" fill="#d4945f"/>
-            <!-- Ear right -->
-            <ellipse cx="294" cy="242" rx="12" ry="16" fill="#d4945f"/>
+                <!-- RIGHT EYE -->
+                <ellipse cx="247" cy="209" rx="16" ry="11" fill="#f0ede8"/>
+                <circle  cx="247" cy="209" r="8"   id="dh-iris-r" fill="url(#irisG)"/>
+                <circle  cx="247" cy="209" r="4.5" fill="#110a02"/>
+                <circle  cx="250" cy="206" r="2"   fill="rgba(255,255,255,.75)"/>
+                <circle  cx="245" cy="212" r="1"   fill="rgba(255,255,255,.35)"/>
+                <circle  cx="247" cy="209" r="9.5" fill="none" id="dh-iris-glow-r"
+                         stroke="rgba(201,168,76,.3)" stroke-width="1.2"/>
+                <!-- Right eyelid -->
+                <rect id="dh-eyelid-r" x="231" y="198" width="32" height="0" fill="#e0a070" rx="2"/>
 
-            <!-- Eye sockets (shadow) -->
-            <ellipse cx="193" cy="238" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
-            <ellipse cx="247" cy="238" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
+                <!-- Eyebrows -->
+                <path d="M175 194 Q193 189 211 192" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M229 192 Q247 189 265 194" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Eyes — white -->
-            <ellipse cx="193" cy="237" rx="16" ry="11" fill="#f0ede8"/>
-            <ellipse cx="247" cy="237" rx="16" ry="11" fill="#f0ede8"/>
+                <!-- Nose -->
+                <path d="M220 220 Q215 237 210 244 Q218 247 220 246 Q222 247 230 244 Q225 237 220 220Z" fill="rgba(0,0,0,.12)"/>
+                <path d="M212 242 Q220 248 228 242" stroke="rgba(0,0,0,.18)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Iris -->
-            <circle cx="193" cy="237" r="8" fill="url(#irisG)"/>
-            <circle cx="247" cy="237" r="8" fill="url(#irisG)"/>
+                <!-- MOUTH GROUP -->
+                <g id="dh-mouth">
+                  <!-- Inner mouth — ry animated 0→9 when speaking -->
+                  <ellipse id="dh-mouth-interior" cx="220" cy="266" rx="13" ry="0" fill="#2a0808"/>
+                  <!-- Teeth — ry follows interior but lighter -->
+                  <ellipse id="dh-teeth"          cx="220" cy="263" rx="10" ry="0" fill="#f0ede8"/>
+                  <!-- Upper lip (fixed) -->
+                  <path d="M206 261 Q213 257 220 260 Q227 257 234 261 Q227 266 220 265 Q213 266 206 261Z"
+                        fill="#b56b4a"/>
+                  <!-- Lower lip — y shifts down slightly when speaking -->
+                  <path id="dh-lower-lip"
+                        d="M207 266 Q220 273 233 266 Q226 269 220 268 Q214 269 207 266Z"
+                        fill="#c47a5a"/>
+                </g>
 
-            <!-- Pupil -->
-            <circle cx="193" cy="237" r="4.5" fill="#110a02"/>
-            <circle cx="247" cy="237" r="4.5" fill="#110a02"/>
+                <!-- Cheek warmth -->
+                <ellipse cx="170" cy="234" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
+                <ellipse cx="270" cy="234" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
+              </g><!-- /dh-head -->
 
-            <!-- Eye shine -->
-            <circle cx="196" cy="234" r="2" fill="rgba(255,255,255,.7)"/>
-            <circle cx="250" cy="234" r="2" fill="rgba(255,255,255,.7)"/>
-            <circle cx="191" cy="239" r="1" fill="rgba(255,255,255,.3)"/>
-            <circle cx="245" cy="239" r="1" fill="rgba(255,255,255,.3)"/>
+              <!-- Fade overlay -->
+              <rect width="440" height="520" fill="url(#fadeBottom)"/>
 
-            <!-- Subtle golden iris glow -->
-            <circle cx="193" cy="237" r="9" fill="none" stroke="rgba(201,168,76,.3)" stroke-width="1"/>
-            <circle cx="247" cy="237" r="9" fill="none" stroke="rgba(201,168,76,.3)" stroke-width="1"/>
+              <!-- HUD -->
+              <g font-family="monospace" font-size="9" fill="rgba(201,168,76,.45)">
+                <text x="14" y="22">ANIMA.AI</text>
+                <text x="14" y="33">v2.4.1</text>
+                <text id="dh-hud-status" x="426" y="22" text-anchor="end">IDLE</text>
+                <text id="dh-hud-ms"     x="426" y="33" text-anchor="end">RESPONSE: —</text>
+              </g>
+            </svg>
 
-            <!-- Eyebrows -->
-            <path d="M175 222 Q193 217 211 220" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <path d="M229 220 Q247 217 265 222" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-
-            <!-- Nose -->
-            <path d="M220 248 Q215 265 210 272 Q218 275 220 274 Q222 275 230 272 Q225 265 220 248Z" fill="rgba(0,0,0,.12)"/>
-            <path d="M212 270 Q220 276 228 270" stroke="rgba(0,0,0,.2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-
-            <!-- Mouth -->
-            <path d="M205 290 Q220 300 235 290" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <path d="M210 290 Q220 294 230 290" fill="rgba(180,80,60,.25)"/>
-
-            <!-- Subtle cheek warmth -->
-            <ellipse cx="170" cy="262" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
-            <ellipse cx="270" cy="262" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
-
-            <!-- Scanline / digital overlay effect -->
-            <rect width="440" height="588" fill="url(#fadeBottom)" opacity="1"/>
-
-            <!-- Data readout HUD elements in corners -->
-            <g font-family="monospace" font-size="9" fill="rgba(201,168,76,.5)">
-              <text x="14" y="26">ANIMA.AI</text>
-              <text x="14" y="38">v2.4.1</text>
-              <text x="360" y="26" text-anchor="end">ACTIVE</text>
-              <text x="360" y="38" text-anchor="end">RESPONSE: 180ms</text>
-            </g>
-
-            <!-- Bottom scanline decoration -->
-            <g stroke="rgba(201,168,76,.08)" stroke-width=".5">
-              <line x1="0" y1="560" x2="440" y2="560"/>
-              <line x1="0" y1="570" x2="440" y2="570"/>
-              <line x1="0" y1="580" x2="440" y2="580"/>
-            </g>
-          </svg>
-
-          <!-- Floating badge -->
-          <div class="dh-badge top-left">
-            <div class="dh-badge-label">Status</div>
-            <div class="dh-badge-val"><span class="live-dot"></span>Live &amp; Listening</div>
+            <!-- Floating badge -->
+            <div class="dh-badge top-left" style="top:14px;left:14px;">
+              <div class="dh-badge-label">Status</div>
+              <div class="dh-badge-val" id="dh-badge-status">
+                <span class="live-dot"></span>Ready
+              </div>
+            </div>
           </div>
-          <div class="dh-badge bottom-right">
-            <div class="dh-badge-label">Conversations today</div>
-            <div class="dh-badge-val"><span>2,847</span></div>
+
+          <!-- Interactive controls -->
+          <div class="dh-controls">
+            <button class="dh-mic-btn" id="dh-mic-btn" title="Speak to Aria">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="9" y="2" width="6" height="11" rx="3"/>
+                <path d="M5 10a7 7 0 0014 0"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8"  y1="22" x2="16" y2="22"/>
+              </svg>
+            </button>
+            <div class="dh-info">
+              <div class="dh-status-text" id="dh-status-text">Say hello to Aria</div>
+              <div class="dh-transcript"  id="dh-transcript">Click the mic to start a conversation</div>
+            </div>
+            <div class="dh-bars" id="dh-bars">
+              <span style="--spd:.55s;--dly:0s;   --h:6px"></span>
+              <span style="--spd:.7s; --dly:.08s; --h:14px"></span>
+              <span style="--spd:.5s; --dly:.16s; --h:18px"></span>
+              <span style="--spd:.8s; --dly:.06s; --h:22px"></span>
+              <span style="--spd:.6s; --dly:.2s;  --h:16px"></span>
+              <span style="--spd:.75s;--dly:.04s; --h:20px"></span>
+              <span style="--spd:.5s; --dly:.14s; --h:12px"></span>
+              <span style="--spd:.65s;--dly:.1s;  --h:8px"></span>
+            </div>
+          </div>
+          <div class="dh-no-speech" id="dh-no-speech">
+            Speech API not available in this browser — try Chrome or Safari.
           </div>
         </div>
       </div>
@@ -1393,7 +1544,9 @@
 </footer>
 
 <script>
-  // ── VERTICAL TABS ──
+  // ══════════════════════════════════════════════════════
+  //  VERTICAL TABS
+  // ══════════════════════════════════════════════════════
   document.querySelectorAll('.vtab').forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.tab;
@@ -1404,7 +1557,9 @@
     });
   });
 
-  // ── FAQ ACCORDION ──
+  // ══════════════════════════════════════════════════════
+  //  FAQ ACCORDION
+  // ══════════════════════════════════════════════════════
   document.querySelectorAll('.faq-q').forEach(btn => {
     btn.addEventListener('click', () => {
       const isOpen = btn.classList.contains('open');
@@ -1413,38 +1568,423 @@
     });
   });
 
-  // ── SMOOTH SCROLL for nav anchors ──
+  // ══════════════════════════════════════════════════════
+  //  SMOOTH SCROLL
+  // ══════════════════════════════════════════════════════
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
-      const target = document.querySelector(a.getAttribute('href'));
-      if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior:'smooth', block:'start' }); }
     });
   });
 
-  // ── COUNT-UP ANIMATION on proof bar ──
+  // ══════════════════════════════════════════════════════
+  //  COUNT-UP on proof bar
+  // ══════════════════════════════════════════════════════
   function countUp(el, target, suffix) {
-    let start = 0;
-    const isDecimal = String(target).includes('.');
-    const duration = 1600;
-    const step = 16;
-    const increment = target / (duration / step);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) { start = target; clearInterval(timer); }
-      el.innerHTML = (isDecimal ? start.toFixed(1) : Math.floor(start)) + '<span>' + suffix + '</span>';
-    }, step);
+    let v = 0;
+    const inc = target / (1600 / 16);
+    const t = setInterval(() => {
+      v = Math.min(v + inc, target);
+      el.innerHTML = (String(target).includes('.') ? v.toFixed(1) : Math.floor(v)) + '<span>' + suffix + '</span>';
+      if (v >= target) clearInterval(t);
+    }, 16);
+  }
+  const proofNums = document.querySelectorAll('.proof-num');
+  const proofTargets = [{ val:8, suffix:'×' }, { val:73, suffix:'%' }, { val:6, suffix:'wk' }, { val:24, suffix:'/7' }];
+  let proofAnimated = false;
+  new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !proofAnimated) {
+      proofAnimated = true;
+      proofNums.forEach((el, i) => countUp(el, proofTargets[i].val, proofTargets[i].suffix));
+    }
+  }, { threshold:.5 }).observe(proofNums[0] || document.body);
+
+  // ══════════════════════════════════════════════════════
+  //  DIGITAL HUMAN — ARIA
+  // ══════════════════════════════════════════════════════
+
+  // ── SVG element refs ──
+  const svgEl        = id => document.getElementById(id);
+  const eyelidL      = svgEl('dh-eyelid-l');
+  const eyelidR      = svgEl('dh-eyelid-r');
+  const mouthInt     = svgEl('dh-mouth-interior');
+  const mouthTeeth   = svgEl('dh-teeth');
+  const lowerLip     = svgEl('dh-lower-lip');
+  const irisL        = svgEl('dh-iris-l');
+  const irisR        = svgEl('dh-iris-r');
+  const irisGlowL    = svgEl('dh-iris-glow-l');
+  const irisGlowR    = svgEl('dh-iris-glow-r');
+  const listenRing   = svgEl('dh-listen-ring');
+  const speakAura    = svgEl('dh-speak-aura');
+  const hudStatus    = svgEl('dh-hud-status');
+  const hudMs        = svgEl('dh-hud-ms');
+  const dhCard       = document.getElementById('dh-card');
+  const micBtn       = document.getElementById('dh-mic-btn');
+  const statusTxt    = document.getElementById('dh-status-text');
+  const transcriptEl = document.getElementById('dh-transcript');
+  const barsEl       = document.getElementById('dh-bars');
+  const badgeStatus  = document.getElementById('dh-badge-status');
+
+  // ── Blink animation ──
+  let blinkVal = 0;        // 0=open, 1=closed
+  let blinkPhase = 0;      // 0=idle, 1=closing, -1=opening
+  let blinkTimer = null;
+
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      blinkPhase = 1;
+    }, 1800 + Math.random() * 3200);
+  }
+  scheduleBlink();
+
+  // ── Mouth animation state ──
+  let mouthNoise   = 0;
+  let mouthCurrent = 0;
+  let mouthTarget  = 0;
+
+  // Lower lip baseline Y values
+  const lipBaseY    = 266;
+  const lipBaseYBot = 273;
+
+  // ── Breathing (head bob) ──
+  let breathPhase = 0;
+
+  // ── App state ──
+  let STATE = 'idle'; // idle | listening | thinking | speaking
+
+  function setState(s) {
+    STATE = s;
+    dhCard.classList.remove('listening', 'speaking');
+    micBtn.classList.remove('listening', 'speaking');
+    statusTxt.classList.remove('listening-st', 'speaking-st');
+    barsEl.classList.remove('active');
+    listenRing.style.opacity = '0';
+    speakAura.style.opacity  = '0';
+
+    if (s === 'listening') {
+      dhCard.classList.add('listening');
+      micBtn.classList.add('listening');
+      statusTxt.classList.add('listening-st');
+      listenRing.style.opacity = '1';
+      barsEl.classList.add('active');
+      statusTxt.textContent = 'Listening…';
+      hudStatus.textContent = 'LISTENING';
+      badgeStatus.innerHTML = '<span class="live-dot" style="background:rgb(6,182,212)"></span>Listening';
+      setIrisColor('listen');
+    } else if (s === 'thinking') {
+      statusTxt.textContent = 'Thinking…';
+      hudStatus.textContent = 'PROCESSING';
+      setIrisColor('think');
+    } else if (s === 'speaking') {
+      dhCard.classList.add('speaking');
+      micBtn.classList.add('speaking');
+      statusTxt.classList.add('speaking-st');
+      speakAura.style.opacity = '1';
+      barsEl.classList.add('active');
+      statusTxt.textContent = 'Aria is speaking…';
+      hudStatus.textContent = 'SPEAKING';
+      badgeStatus.innerHTML = '<span class="live-dot"></span>Speaking';
+      setIrisColor('speak');
+    } else {
+      statusTxt.textContent = 'Say hello to Aria';
+      hudStatus.textContent = 'IDLE';
+      badgeStatus.innerHTML = '<span class="live-dot"></span>Ready';
+      hudMs.textContent = 'RESPONSE: —';
+      setIrisColor('idle');
+    }
   }
 
-  const proofNums = document.querySelectorAll('.proof-num');
-  const targets = [{ val:8, suffix:'×' }, { val:73, suffix:'%' }, { val:6, suffix:'wk' }, { val:24, suffix:'/7' }];
-  let animated = false;
-  const observer = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting && !animated) {
-      animated = true;
-      proofNums.forEach((el, i) => countUp(el, targets[i].val, targets[i].suffix));
+  function setIrisColor(mode) {
+    const fill = mode === 'listen' ? 'url(#irisListenG)'
+               : mode === 'think'  ? 'url(#irisListenG)'
+               : 'url(#irisG)';
+    const glow = mode === 'listen' ? 'rgba(6,182,212,.5)'
+               : mode === 'speak'  ? 'rgba(201,168,76,.55)'
+               : 'rgba(201,168,76,.3)';
+    const glowW = (mode === 'listen' || mode === 'speak') ? '1.8' : '1.2';
+    if (irisL) irisL.setAttribute('fill', fill);
+    if (irisR) irisR.setAttribute('fill', fill);
+    if (irisGlowL) { irisGlowL.setAttribute('stroke', glow); irisGlowL.setAttribute('stroke-width', glowW); }
+    if (irisGlowR) { irisGlowR.setAttribute('stroke', glow); irisGlowR.setAttribute('stroke-width', glowW); }
+  }
+
+  // ── Main animation loop ──
+  let lastRAF = performance.now();
+  function animLoop(now) {
+    const dt = Math.min((now - lastRAF) / 16.67, 3); // normalise to 60fps frames
+    lastRAF = now;
+
+    // Blink
+    if (blinkPhase === 1) {
+      blinkVal = Math.min(blinkVal + 0.18 * dt, 1);
+      if (blinkVal >= 1) { blinkPhase = -1; }
+    } else if (blinkPhase === -1) {
+      blinkVal = Math.max(blinkVal - 0.14 * dt, 0);
+      if (blinkVal <= 0) { blinkPhase = 0; scheduleBlink(); }
     }
-  }, { threshold:.5 });
-  if (proofNums[0]) observer.observe(proofNums[0]);
+    const eyelidH = blinkVal * 22;
+    if (eyelidL) eyelidL.setAttribute('height', eyelidH.toFixed(2));
+    if (eyelidR) eyelidR.setAttribute('height', eyelidH.toFixed(2));
+
+    // Mouth
+    if (STATE === 'speaking') {
+      mouthNoise += 0.09 * dt;
+      mouthTarget = (
+        Math.sin(mouthNoise * 1.9)  * 0.38 +
+        Math.sin(mouthNoise * 3.7)  * 0.22 +
+        Math.sin(mouthNoise * 7.3)  * 0.10 +
+        0.45
+      ) * 9.5;
+      mouthTarget = Math.max(0.4, mouthTarget);
+    } else {
+      mouthTarget = 0;
+    }
+    mouthCurrent += (mouthTarget - mouthCurrent) * 0.28 * dt;
+    const ry = mouthCurrent;
+    if (mouthInt)   mouthInt.setAttribute('ry',   Math.max(0, ry).toFixed(2));
+    if (mouthTeeth) mouthTeeth.setAttribute('ry', Math.max(0, ry * 0.55).toFixed(2));
+    if (lowerLip) {
+      const dropY    = lipBaseY    + ry * 0.55;
+      const dropYBot = lipBaseYBot + ry * 0.55;
+      lowerLip.setAttribute('d',
+        `M207 ${dropY.toFixed(1)} Q220 ${dropYBot.toFixed(1)} 233 ${dropY.toFixed(1)} Q226 ${(dropY+3).toFixed(1)} 220 ${(dropY+2).toFixed(1)} Q214 ${(dropY+3).toFixed(1)} 207 ${dropY.toFixed(1)}Z`
+      );
+    }
+
+    // Subtle head breathe (translateY only)
+    breathPhase += 0.012 * dt;
+    const breathY = Math.sin(breathPhase) * 1.8;
+    const headEl = svgEl('dh-head');
+    if (headEl) headEl.setAttribute('transform', `translate(0,${breathY.toFixed(2)})`);
+
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
+  // ══════════════════════════════════════════════════════
+  //  SPEECH SYNTHESIS
+  // ══════════════════════════════════════════════════════
+  const synth = window.speechSynthesis;
+  let voice = null;
+  let speakStartTime = 0;
+
+  function loadVoice() {
+    const voices = synth.getVoices();
+    if (!voices.length) return;
+    const preferred = [
+      'Samantha','Karen','Moira','Tessa','Veena',
+      'Google UK English Female',
+      'Microsoft Aria Online (Natural) - English (United States)',
+      'Microsoft Aria - English (United States)',
+      'Microsoft Zira - English (United States)'
+    ];
+    for (const name of preferred) {
+      const v = voices.find(v => v.name === name);
+      if (v) { voice = v; return; }
+    }
+    voice = voices.find(v => /en[-_](US|GB|AU)/i.test(v.lang) && !/male/i.test(v.name))
+         || voices.find(v => /en/i.test(v.lang))
+         || voices[0];
+  }
+  loadVoice();
+  if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoice;
+
+  function speak(text) {
+    synth.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    if (voice) utt.voice = voice;
+    utt.rate  = 0.93;
+    utt.pitch = 1.08;
+    utt.volume = 1;
+
+    speakStartTime = performance.now();
+    utt.onstart = () => {
+      setState('speaking');
+    };
+    utt.onend = () => {
+      const elapsed = Math.round(performance.now() - speakStartTime);
+      if (hudMs) hudMs.textContent = `RESPONSE: ${elapsed}ms`;
+      setState('idle');
+      micBtn.disabled = false;
+    };
+    utt.onerror = () => {
+      setState('idle');
+      micBtn.disabled = false;
+    };
+    synth.speak(utt);
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  RESPONSE SYSTEM
+  // ══════════════════════════════════════════════════════
+  const RESPONSES = [
+    {
+      p: [/\b(hi|hello|hey|good (morning|afternoon|evening)|howdy|greetings)\b/i],
+      t: "Hello! I'm Aria — Anima's live demo digital human. I can tell you about our services, pricing, industries we serve, or how the process works. What would you like to know?"
+    },
+    {
+      p: [/\b(what is anima|about anima|tell me about|what do you do|what does anima|who are you|introduce yourself)\b/i],
+      t: "Anima is a boutique digital human agency. We design, build, and deploy custom AI personas — like me — for enterprise clients. Each digital human has a face, a voice, and is trained on the client's knowledge base, so they can hold real, informed conversations on behalf of their brand, twenty-four hours a day."
+    },
+    {
+      p: [/\b(how do you work|what are you|are you real|how (are|were) you (made|built|created)|how does this work)\b/i],
+      t: "I'm a digital human — I can hear you speak, process what you say, and respond in real time using a face and voice. Behind the scenes, I'm powered by a language model. In a real deployment for your business, the model is trained on your own documents, products, and processes — so it speaks with the authority of your best employee."
+    },
+    {
+      p: [/\b(pric|cost|how much|expensive|fee|investment|afford|budget)\b/i],
+      t: "Anima projects start from around thirty-five thousand dollars for a single digital human persona, plus a monthly management retainer from three thousand per month. Enterprise projects are scoped individually. Most clients see full payback within six to twelve months depending on the use case."
+    },
+    {
+      p: [/\b(how long|timeline|weeks|time to|how fast|quick|when can|deadline|delivery)\b/i],
+      t: "Most clients go live within six weeks. Two weeks for discovery and character design, two weeks to build and train the model on your knowledge base, then one to two weeks for testing and deployment. The bottleneck is almost always getting access to the knowledge base — clients who move quickly on that consistently hit the six-week mark."
+    },
+    {
+      p: [/\b(health|hospital|patient|medical|care|clinical|nurse|doctor|clinic|wellness|pharma)\b/i],
+      t: "Healthcare is our strongest vertical by ROI. A digital human handles patient intake, symptom triage, appointment booking, and post-discharge follow-up around the clock. Mid-sized hospitals save between four and twelve million dollars annually just from automating those contact points — and staff tell us they feel like nurses again, not answering machines."
+    },
+    {
+      p: [/\b(financ|bank|invest|wealth|advisor|insurance|mortgage|money|fund|fintech)\b/i],
+      t: "In financial services, we deploy digital humans for client onboarding, FAQ triage, and product explanation. Senior advisors typically spend forty percent of their time on questions a digital human could handle. Freeing that time pays back the investment in under a year — and the advisor can focus on relationships that actually grow the book."
+    },
+    {
+      p: [/\b(retail|shop|store|commerce|product|brand|luxury|fashion|customer|ecommerce|e-commerce)\b/i],
+      t: "In retail, we build product concierges and brand advisors. Avatar-guided shopping sessions convert at nineteen percent versus eleven percent for standard e-commerce — a seventy-three percent lift. For luxury brands especially, the difference between browsing and buying is often just one good conversation."
+    },
+    {
+      p: [/\b(train|learn|onboard|education|compliance|staff|employee|workforce|L&D|onboarding)\b/i],
+      t: "For corporate training, digital humans deliver three times the engagement of standard e-learning, with ninety-five percent training effectiveness. They're particularly powerful for onboarding, compliance, and sales enablement at scale — you get consistent delivery across every geography with zero facilitator cost."
+    },
+    {
+      p: [/\b(different|unique|better|competitor|versus|vs\b|why (you|anima)|advantage|compare|chatbot)\b/i],
+      t: "Most digital human platforms require your own engineering team to build and manage — and the big ones cost forty thousand to five hundred thousand dollars a year just in licensing. Anima is a done-for-you agency. We handle everything from character design through to monthly optimisation. You get a live digital human in six weeks, without needing internal technical resource."
+    },
+    {
+      p: [/\b(demo|meeting|call|book|speak to someone|talk to|contact|team|human|person|get started)\b/i],
+      t: "I'd love for you to connect with our team. You can book a thirty-minute discovery call using the button at the bottom of this page. They'll map your best use case, show you more advanced examples, and give you a ballpark estimate — no commitment needed."
+    },
+    {
+      p: [/\b(thank|thanks|great|awesome|amazing|cool|wow|impressive|nice)\b/i],
+      t: "Thank you — it's always good to hear that. If you'd like to explore what a digital human could do for your organisation, the team would love to show you what's possible. Is there anything else I can help with?"
+    },
+  ];
+
+  const FALLBACKS = [
+    "That's a great question — for the most detailed answer, I'd recommend booking a discovery call with the Anima team. Is there something specific about digital humans I can help with?",
+    "I want to give you the most accurate information on that. The Anima team would be best placed to help — you can reach them via the demo booking at the bottom of the page.",
+    "I'm best equipped to answer questions about Anima's services, pricing, and industry use cases. What would you like to know about those?"
+  ];
+  let fallbackIdx = 0;
+
+  function getResponse(input) {
+    for (const r of RESPONSES) {
+      for (const p of r.p) {
+        if (p.test(input)) return r.t;
+      }
+    }
+    return FALLBACKS[fallbackIdx++ % FALLBACKS.length];
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  SPEECH RECOGNITION
+  // ══════════════════════════════════════════════════════
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SR) {
+    document.getElementById('dh-no-speech').style.display = 'block';
+    micBtn.disabled = true;
+  } else {
+    const recognition = new SR();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+
+    let isRecognising = false;
+    let interimText = '';
+
+    recognition.onstart = () => {
+      isRecognising = true;
+      setState('listening');
+      transcriptEl.textContent = '…';
+    };
+
+    recognition.onresult = (event) => {
+      let interim = '';
+      let final   = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) final += t;
+        else interim += t;
+      }
+      interimText = interim;
+      transcriptEl.textContent = final || interim || '…';
+      if (final) {
+        recognition.stop();
+        handleInput(final.trim());
+      }
+    };
+
+    recognition.onerror = (e) => {
+      isRecognising = false;
+      if (e.error === 'no-speech') {
+        transcriptEl.textContent = 'No speech detected — try again';
+        setState('idle');
+      } else if (e.error !== 'aborted') {
+        transcriptEl.textContent = 'Mic error: ' + e.error;
+        setState('idle');
+      }
+      micBtn.disabled = false;
+    };
+
+    recognition.onend = () => {
+      isRecognising = false;
+    };
+
+    function handleInput(text) {
+      if (!text) { setState('idle'); micBtn.disabled = false; return; }
+      transcriptEl.textContent = '"' + text + '"';
+      setState('thinking');
+      micBtn.disabled = true;
+
+      const t0 = performance.now();
+      setTimeout(() => {
+        const response = getResponse(text);
+        if (hudMs) hudMs.textContent = `RESPONSE: ${Math.round(performance.now()-t0)}ms`;
+        speak(response);
+      }, 280 + Math.random() * 200);
+    }
+
+    micBtn.addEventListener('click', () => {
+      synth.cancel();
+      if (isRecognising) {
+        recognition.stop();
+        setState('idle');
+        micBtn.disabled = false;
+        return;
+      }
+      if (STATE === 'speaking') {
+        synth.cancel();
+        setState('idle');
+        micBtn.disabled = false;
+        return;
+      }
+      try {
+        recognition.start();
+        micBtn.disabled = false;
+      } catch(e) {
+        transcriptEl.textContent = 'Could not start microphone';
+      }
+    });
+
+    // Greet on first load after a short delay
+    setTimeout(() => {
+      if (STATE === 'idle') {
+        speak("Hello — I'm Aria, Anima's demo digital human. Click the microphone and ask me anything about what we build.");
+      }
+    }, 1400);
+  }
 </script>
 
 </body>
