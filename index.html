@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anima — Your Brand, Embodied</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap');
+
+    :root {
+      --ink:    #0d0d10;
+      --ink2:   #1a1a22;
+      --surface:#141418;
+      --edge:   #242430;
+      --gold:   #c9a84c;
+      --gold2:  #e8c96a;
+      --cream:  #f5f0e8;
+      --muted:  #6b6b7a;
+      --text:   #c8c8d4;
+      --white:  #f0eff7;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; font-size:16px; }
+
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content:'';
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity:.025;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 22px 48px;
+      background: rgba(13,13,16,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .logo {
+      font-family:'Instrument Serif', serif;
+      font-size: 22px;
+      color: var(--white);
+      letter-spacing: -.3px;
+    }
+    .logo span { color: var(--gold); }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a {
+      font-size:13px; color:var(--muted); text-decoration:none;
+      letter-spacing:.3px; transition:color .2s;
+    }
+    .nav-links a:hover { color:var(--white); }
+    .nav-cta {
+      font-size:13px; font-weight:500;
+      padding:10px 22px;
+      background: var(--gold);
+      color: var(--ink);
+      text-decoration:none;
+      letter-spacing:.3px;
+      transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--gold2); }
+
+    /* ── SECTIONS ── */
+    section { position:relative; z-index:1; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 48px 80px;
+      gap: 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-left { max-width: 560px; }
+
+    .hero-kicker {
+      display: inline-flex; align-items:center; gap:10px;
+      font-size:11px; letter-spacing:2.5px; text-transform:uppercase;
+      color: var(--gold); margin-bottom:28px;
+    }
+    .hero-kicker::before {
+      content:''; width:28px; height:1px; background:var(--gold);
+    }
+
+    h1 {
+      font-family:'Instrument Serif', serif;
+      font-size: clamp(42px, 5vw, 68px);
+      font-weight:400;
+      line-height: 1.1;
+      color: var(--white);
+      margin-bottom: 24px;
+      letter-spacing: -.5px;
+    }
+    h1 em { font-style:italic; color:var(--gold); }
+
+    .hero-sub {
+      font-size:17px;
+      line-height:1.75;
+      color:var(--muted);
+      margin-bottom:44px;
+      max-width:460px;
+    }
+
+    .hero-actions { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+
+    .btn-primary {
+      display:inline-block; padding:15px 32px;
+      background:var(--gold); color:var(--ink);
+      font-size:14px; font-weight:600; letter-spacing:.3px;
+      text-decoration:none; transition:background .2s, transform .15s;
+    }
+    .btn-primary:hover { background:var(--gold2); transform:translateY(-1px); }
+
+    .btn-ghost {
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px; color:var(--muted); text-decoration:none;
+      letter-spacing:.3px; transition:color .2s;
+    }
+    .btn-ghost:hover { color:var(--white); }
+    .btn-ghost svg { transition:transform .2s; }
+    .btn-ghost:hover svg { transform:translateX(3px); }
+
+    /* ── HERO VISUAL ── */
+    .hero-right {
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+    }
+
+    .dh-frame {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 3/4;
+      position: relative;
+    }
+
+    .dh-card {
+      width:100%; height:100%;
+      background: var(--surface);
+      border:1px solid var(--edge);
+      position:relative; overflow:hidden;
+    }
+
+    .dh-card svg {
+      width:100%; height:100%;
+    }
+
+    /* Status indicators floating on the card */
+    .dh-badge {
+      position:absolute;
+      background: rgba(13,13,16,.9);
+      border:1px solid var(--edge);
+      backdrop-filter:blur(8px);
+      padding:12px 16px;
+      font-size:11px;
+    }
+    .dh-badge.top-left { top:20px; left:20px; }
+    .dh-badge.bottom-right { bottom:20px; right:20px; }
+    .dh-badge-label { color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-size:9px; margin-bottom:4px; }
+    .dh-badge-val { color:var(--white); font-size:15px; font-weight:500; }
+    .dh-badge-val span { color:var(--gold); }
+
+    .live-dot {
+      display:inline-block; width:7px; height:7px;
+      border-radius:50%; background:#22c55e;
+      margin-right:6px;
+      animation:livePulse 2s ease-in-out infinite;
+      vertical-align:middle;
+    }
+    @keyframes livePulse {
+      0%,100% { box-shadow:0 0 0 0 rgba(34,197,94,.4); }
+      50%      { box-shadow:0 0 0 5px rgba(34,197,94,0); }
+    }
+
+    .corner-mark {
+      position:absolute;
+      width:16px; height:16px;
+      border-color: var(--gold);
+      border-style:solid;
+      opacity:.5;
+    }
+    .cm-tl { top:0; left:0; border-width:2px 0 0 2px; }
+    .cm-tr { top:0; right:0; border-width:2px 2px 0 0; }
+    .cm-bl { bottom:0; left:0; border-width:0 0 2px 2px; }
+    .cm-br { bottom:0; right:0; border-width:0 2px 2px 0; }
+
+    /* ── SOCIAL PROOF BAR ── */
+    #social-proof {
+      border-top:1px solid var(--edge);
+      border-bottom:1px solid var(--edge);
+      padding:32px 48px;
+      display:flex; align-items:center; gap:48px;
+      justify-content:center; flex-wrap:wrap;
+    }
+    .proof-item { text-align:center; }
+    .proof-num {
+      font-family:'Instrument Serif', serif;
+      font-size:36px; color:var(--white); display:block; line-height:1;
+    }
+    .proof-num span { color:var(--gold); }
+    .proof-label { font-size:12px; color:var(--muted); margin-top:6px; letter-spacing:.5px; }
+
+    .proof-divider { width:1px; height:48px; background:var(--edge); }
+
+    /* ── PROBLEM SECTION ── */
+    #problem {
+      padding:100px 48px;
+      max-width:1100px; margin:0 auto;
+    }
+
+    .section-label {
+      font-size:11px; letter-spacing:2.5px; text-transform:uppercase;
+      color:var(--gold); margin-bottom:20px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .section-label::before { content:''; width:20px; height:1px; background:var(--gold); }
+
+    h2 {
+      font-family:'Instrument Serif', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight:400; line-height:1.2;
+      color:var(--white); letter-spacing:-.3px;
+    }
+
+    .problem-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:60px;
+      align-items:start; margin-top:60px;
+    }
+    .problem-left p {
+      font-size:17px; line-height:1.8; color:var(--muted); margin-bottom:24px;
+    }
+    .problem-left strong { color:var(--white); font-weight:500; }
+
+    .problem-stats { display:flex; flex-direction:column; gap:20px; }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--edge);
+      padding:24px 28px;
+      display:flex; align-items:center; gap:20px;
+    }
+    .stat-num {
+      font-family:'Instrument Serif', serif;
+      font-size:42px; color:var(--gold);
+      white-space:nowrap; line-height:1;
+    }
+    .stat-text { font-size:13px; line-height:1.6; color:var(--muted); }
+    .stat-text strong { color:var(--white); display:block; margin-bottom:2px; }
+
+    /* ── WHAT WE BUILD ── */
+    #what {
+      padding:100px 48px;
+      background:var(--surface);
+      border-top:1px solid var(--edge);
+      border-bottom:1px solid var(--edge);
+    }
+    .what-inner { max-width:1100px; margin:0 auto; }
+
+    .what-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+      margin-top:56px; background:var(--edge);
+      border:1px solid var(--edge);
+    }
+    .what-cell {
+      background:var(--surface); padding:40px 32px;
+      position:relative;
+    }
+    .what-cell::before {
+      content:attr(data-num);
+      font-family:'Instrument Serif', serif;
+      font-size:48px; color:rgba(201,168,76,.1);
+      position:absolute; top:24px; right:24px;
+      line-height:1;
+    }
+    .what-icon { font-size:28px; margin-bottom:20px; display:block; }
+    .what-cell h3 {
+      font-family:'Instrument Serif', serif;
+      font-size:22px; color:var(--white);
+      font-weight:400; margin-bottom:12px;
+    }
+    .what-cell p { font-size:14px; color:var(--muted); line-height:1.8; }
+
+    /* ── VERTICALS ── */
+    #verticals { padding:100px 48px; max-width:1100px; margin:0 auto; }
+
+    .vertical-tabs {
+      display:flex; gap:0; margin-top:48px; margin-bottom:0;
+      border-bottom:1px solid var(--edge);
+    }
+    .vtab {
+      padding:14px 28px; font-size:13px; letter-spacing:.3px;
+      color:var(--muted); cursor:pointer; border-bottom:2px solid transparent;
+      margin-bottom:-1px; transition:all .2s; user-select:none; background:none; border-top:none; border-left:none; border-right:none;
+    }
+    .vtab:hover { color:var(--white); }
+    .vtab.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+    .vpanel { display:none; padding:60px 0 0; }
+    .vpanel.active { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+
+    .vpanel-left h3 {
+      font-family:'Instrument Serif', serif;
+      font-size:34px; font-weight:400; color:var(--white);
+      margin-bottom:18px; letter-spacing:-.3px;
+    }
+    .vpanel-left p { font-size:15px; color:var(--muted); line-height:1.8; margin-bottom:28px; }
+
+    .use-cases { display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+    .use-case {
+      display:flex; align-items:flex-start; gap:12px;
+      font-size:14px; color:var(--text);
+    }
+    .use-case::before {
+      content:'→'; color:var(--gold); flex-shrink:0; margin-top:1px;
+    }
+
+    .roi-box {
+      background:rgba(201,168,76,.06);
+      border:1px solid rgba(201,168,76,.2);
+      padding:20px 24px;
+      font-size:13px; color:var(--muted); line-height:1.7;
+    }
+    .roi-box strong { color:var(--gold); }
+
+    .vpanel-right {
+      display:flex; flex-direction:column; gap:16px;
+    }
+    .metric-card {
+      background:var(--surface); border:1px solid var(--edge);
+      padding:24px; display:flex; align-items:center; gap:20px;
+    }
+    .metric-icon { font-size:24px; flex-shrink:0; }
+    .metric-val {
+      font-family:'Instrument Serif', serif;
+      font-size:32px; color:var(--white); line-height:1;
+      margin-bottom:4px;
+    }
+    .metric-val span { color:var(--gold); }
+    .metric-label { font-size:12px; color:var(--muted); letter-spacing:.3px; }
+
+    /* ── HOW IT WORKS ── */
+    #how {
+      padding:100px 48px;
+      background:var(--surface);
+      border-top:1px solid var(--edge);
+      border-bottom:1px solid var(--edge);
+    }
+    .how-inner { max-width:1100px; margin:0 auto; }
+    .how-steps {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:1px; margin-top:56px; background:var(--edge);
+      border:1px solid var(--edge);
+    }
+    .how-step { background:var(--surface); padding:40px 28px; position:relative; }
+    .step-num {
+      font-size:11px; letter-spacing:2px; color:var(--gold);
+      margin-bottom:20px; display:block;
+    }
+    .how-step h4 {
+      font-family:'Instrument Serif', serif;
+      font-size:20px; color:var(--white); font-weight:400; margin-bottom:12px;
+    }
+    .how-step p { font-size:13px; color:var(--muted); line-height:1.8; }
+    .how-step .duration {
+      margin-top:20px; font-size:11px; letter-spacing:1px;
+      color:var(--gold); text-transform:uppercase;
+    }
+    .how-arrow {
+      position:absolute; right:-12px; top:50%;
+      transform:translateY(-50%);
+      width:24px; height:24px;
+      background:var(--surface);
+      border:1px solid var(--edge);
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; color:var(--gold); z-index:2;
+    }
+
+    /* ── COMPARISON ── */
+    #compare { padding:100px 48px; max-width:900px; margin:0 auto; }
+
+    .compare-table {
+      width:100%; border-collapse:collapse; margin-top:48px;
+      font-size:14px;
+    }
+    .compare-table th {
+      padding:16px 20px; text-align:left;
+      border-bottom:1px solid var(--edge);
+      font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--muted); font-weight:400;
+    }
+    .compare-table th.highlight { color:var(--gold); }
+    .compare-table td {
+      padding:16px 20px; border-bottom:1px solid rgba(255,255,255,.04);
+      color:var(--muted); vertical-align:middle;
+    }
+    .compare-table td:first-child { color:var(--text); }
+    .compare-table td.highlight { background:rgba(201,168,76,.04); color:var(--white); font-weight:500; }
+    .check { color:#22c55e; }
+    .cross { color:#ef4444; opacity:.6; }
+    .compare-table tr:hover td { background:rgba(255,255,255,.01); }
+
+    /* ── PRICING ── */
+    #pricing { padding:100px 48px; background:var(--surface); border-top:1px solid var(--edge); border-bottom:1px solid var(--edge); }
+    .pricing-inner { max-width:1100px; margin:0 auto; }
+
+    .pricing-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:56px; background:var(--edge); border:1px solid var(--edge); }
+
+    .price-card { background:var(--surface); padding:40px 32px; position:relative; }
+    .price-card.featured {
+      background:rgba(201,168,76,.05);
+      border-left:2px solid var(--gold);
+    }
+    .price-card.featured::before {
+      content:'MOST POPULAR';
+      position:absolute; top:-12px; left:24px;
+      background:var(--gold); color:var(--ink);
+      font-size:9px; letter-spacing:2px; padding:3px 10px; font-weight:600;
+    }
+    .price-tier {
+      font-size:11px; letter-spacing:2px; text-transform:uppercase;
+      color:var(--muted); margin-bottom:16px; display:block;
+    }
+    .price-num {
+      font-family:'Instrument Serif', serif;
+      font-size:42px; color:var(--white); line-height:1; margin-bottom:6px;
+    }
+    .price-num span { font-size:18px; color:var(--muted); }
+    .price-period { font-size:12px; color:var(--muted); margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--edge); }
+    .price-features { display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+    .price-feat { font-size:13px; color:var(--muted); display:flex; gap:10px; align-items:flex-start; }
+    .price-feat::before { content:'✓'; color:var(--gold); flex-shrink:0; }
+    .btn-price {
+      display:block; text-align:center; padding:13px;
+      font-size:13px; font-weight:500; letter-spacing:.3px; text-decoration:none;
+      border:1px solid var(--edge); color:var(--text);
+      transition:all .2s;
+    }
+    .btn-price:hover { border-color:var(--gold); color:var(--gold); }
+    .price-card.featured .btn-price {
+      background:var(--gold); border-color:var(--gold); color:var(--ink);
+    }
+    .price-card.featured .btn-price:hover { background:var(--gold2); }
+
+    /* ── TESTIMONIALS / PROOF ── */
+    #proof {
+      padding:100px 48px;
+      max-width:1100px; margin:0 auto;
+    }
+    .proof-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; }
+    .quote-card {
+      background:var(--surface); border:1px solid var(--edge); padding:32px;
+      display:flex; flex-direction:column; gap:20px;
+    }
+    .quote-text {
+      font-family:'Instrument Serif', serif;
+      font-size:17px; line-height:1.65;
+      color:var(--white); font-style:italic;
+      flex:1;
+    }
+    .quote-attr { display:flex; gap:14px; align-items:center; }
+    .quote-avatar {
+      width:40px; height:40px; border-radius:50%;
+      background:var(--edge); display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .quote-name { font-size:13px; color:var(--white); font-weight:500; }
+    .quote-role { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* ── FAQ ── */
+    #faq { padding:80px 48px; background:var(--surface); border-top:1px solid var(--edge); border-bottom:1px solid var(--edge); }
+    .faq-inner { max-width:760px; margin:0 auto; }
+    .faq-list { margin-top:48px; display:flex; flex-direction:column; }
+    .faq-item { border-bottom:1px solid var(--edge); }
+    .faq-q {
+      width:100%; background:none; border:none;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:22px 0; cursor:pointer; text-align:left;
+      font-size:15px; color:var(--white); font-family:'Inter',sans-serif;
+      gap:20px;
+    }
+    .faq-q span { color:var(--gold); font-size:18px; transition:transform .2s; flex-shrink:0; }
+    .faq-q.open span { transform:rotate(45deg); }
+    .faq-a {
+      font-size:14px; color:var(--muted); line-height:1.8;
+      padding:0 0 22px; display:none;
+      max-width:640px;
+    }
+    .faq-a.open { display:block; }
+
+    /* ── CTA FOOTER ── */
+    #cta {
+      padding:120px 48px;
+      text-align:center;
+      max-width:800px; margin:0 auto;
+    }
+    #cta h2 { margin-bottom:20px; }
+    #cta p {
+      font-size:17px; color:var(--muted); line-height:1.8;
+      max-width:540px; margin:0 auto 44px;
+    }
+    .cta-actions { display:flex; gap:16px; justify-content:center; align-items:center; flex-wrap:wrap; }
+
+    footer {
+      border-top:1px solid var(--edge);
+      padding:32px 48px;
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:16px; position:relative; z-index:1;
+    }
+    .footer-logo {
+      font-family:'Instrument Serif', serif;
+      font-size:18px; color:var(--white);
+    }
+    .footer-logo span { color:var(--gold); }
+    .footer-nav { display:flex; gap:28px; list-style:none; }
+    .footer-nav a { font-size:12px; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .footer-nav a:hover { color:var(--white); }
+    .footer-copy { font-size:11px; color:var(--muted); }
+
+    /* ── GOLD DIVIDER ── */
+    .gold-rule {
+      max-width:1100px; margin:0 auto;
+      padding:0 48px;
+    }
+    .gold-rule hr { border:none; border-top:1px solid var(--edge); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px) {
+      nav { padding:18px 24px; }
+      .nav-links { display:none; }
+      #hero { grid-template-columns:1fr; padding:100px 24px 60px; text-align:center; }
+      .hero-left { max-width:100%; }
+      .hero-sub { margin:0 auto 44px; }
+      .hero-actions { justify-content:center; }
+      .hero-right { display:none; }
+      #social-proof { padding:32px 24px; gap:24px; }
+      .proof-divider { display:none; }
+      #problem, #verticals, #proof, #cta, #compare, #faq { padding:72px 24px; }
+      .problem-grid, .vpanel.active, .pricing-grid, .proof-grid { grid-template-columns:1fr; }
+      .what-grid, .how-steps { grid-template-columns:1fr; }
+      .how-arrow { display:none; }
+      #how, #what, #pricing, #faq { padding:72px 24px; }
+      footer { flex-direction:column; text-align:center; padding:24px; }
+      .footer-nav { flex-wrap:wrap; justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="logo">Anima<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#what">What We Build</a></li>
+    <li><a href="#verticals">Industries</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Book a Demo</a>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section id="hero-section" style="position:relative;z-index:1;">
+  <div id="hero">
+
+    <div class="hero-left">
+      <div class="hero-kicker">Digital Human Agency</div>
+      <h1>Your brand,<br/><em>embodied.</em></h1>
+      <p class="hero-sub">
+        We design, build, and deploy custom digital humans — AI-powered personas that speak, listen, and think — for enterprises in healthcare, financial services, and retail.
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn-primary">Book a Demo</a>
+        <a href="#what" class="btn-ghost">
+          See how it works
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="dh-frame">
+        <div class="dh-card">
+          <div class="corner-mark cm-tl"></div>
+          <div class="corner-mark cm-tr"></div>
+          <div class="corner-mark cm-bl"></div>
+          <div class="corner-mark cm-br"></div>
+
+          <!-- Digital human illustration -->
+          <svg viewBox="0 0 440 588" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bgG" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#1e1830"/>
+                <stop offset="100%" stop-color="#0d0d12"/>
+              </radialGradient>
+              <radialGradient id="skinG" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#f5c9a0"/>
+                <stop offset="100%" stop-color="#d4945f"/>
+              </radialGradient>
+              <radialGradient id="hairG" cx="50%" cy="0%" r="80%">
+                <stop offset="0%" stop-color="#3d2a1a"/>
+                <stop offset="100%" stop-color="#1a0e08"/>
+              </radialGradient>
+              <linearGradient id="clothG" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a1a2e"/>
+                <stop offset="100%" stop-color="#0f0f1a"/>
+              </linearGradient>
+              <radialGradient id="irisG" cx="30%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c9a84c"/>
+                <stop offset="100%" stop-color="#7c5c1a"/>
+              </radialGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="60%" stop-color="transparent"/>
+                <stop offset="100%" stop-color="#141418"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Background -->
+            <rect width="440" height="588" fill="url(#bgG)"/>
+
+            <!-- Ambient glow behind figure -->
+            <ellipse cx="220" cy="300" rx="160" ry="220" fill="rgba(201,168,76,.04)" filter="url(#glow)"/>
+            <ellipse cx="220" cy="200" rx="100" ry="120" fill="rgba(139,92,246,.05)"/>
+
+            <!-- Subtle grid lines in background -->
+            <g opacity=".08" stroke="#c9a84c" stroke-width=".5">
+              <line x1="0" y1="100" x2="440" y2="100"/>
+              <line x1="0" y1="200" x2="440" y2="200"/>
+              <line x1="0" y1="300" x2="440" y2="300"/>
+              <line x1="0" y1="400" x2="440" y2="400"/>
+              <line x1="0" y1="500" x2="440" y2="500"/>
+              <line x1="100" y1="0" x2="100" y2="588"/>
+              <line x1="220" y1="0" x2="220" y2="588"/>
+              <line x1="340" y1="0" x2="340" y2="588"/>
+            </g>
+
+            <!-- Body / torso -->
+            <path d="M110 420 Q120 380 140 360 L180 340 L260 340 L300 360 Q320 380 330 420 L340 588 L100 588 Z" fill="url(#clothG)"/>
+
+            <!-- Collar -->
+            <path d="M190 345 L220 370 L250 345 L260 340 L220 355 L180 340 Z" fill="rgba(255,255,255,.06)"/>
+
+            <!-- Neck -->
+            <rect x="200" y="315" width="40" height="32" rx="8" fill="url(#skinG)"/>
+
+            <!-- Head -->
+            <ellipse cx="220" cy="240" rx="76" ry="88" fill="url(#skinG)"/>
+
+            <!-- Hair — layered for depth -->
+            <ellipse cx="220" cy="172" rx="80" ry="42" fill="url(#hairG)"/>
+            <path d="M144 218 Q136 200 140 178 Q150 148 180 152 L144 218Z" fill="url(#hairG)"/>
+            <path d="M296 218 Q304 200 300 178 Q290 148 260 152 L296 218Z" fill="url(#hairG)"/>
+            <path d="M150 200 Q145 185 148 168 Q158 150 180 148" stroke="#2a1a0e" stroke-width="2" fill="none"/>
+
+            <!-- Ear left -->
+            <ellipse cx="146" cy="242" rx="12" ry="16" fill="#d4945f"/>
+            <!-- Ear right -->
+            <ellipse cx="294" cy="242" rx="12" ry="16" fill="#d4945f"/>
+
+            <!-- Eye sockets (shadow) -->
+            <ellipse cx="193" cy="238" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
+            <ellipse cx="247" cy="238" rx="20" ry="14" fill="rgba(0,0,0,.15)"/>
+
+            <!-- Eyes — white -->
+            <ellipse cx="193" cy="237" rx="16" ry="11" fill="#f0ede8"/>
+            <ellipse cx="247" cy="237" rx="16" ry="11" fill="#f0ede8"/>
+
+            <!-- Iris -->
+            <circle cx="193" cy="237" r="8" fill="url(#irisG)"/>
+            <circle cx="247" cy="237" r="8" fill="url(#irisG)"/>
+
+            <!-- Pupil -->
+            <circle cx="193" cy="237" r="4.5" fill="#110a02"/>
+            <circle cx="247" cy="237" r="4.5" fill="#110a02"/>
+
+            <!-- Eye shine -->
+            <circle cx="196" cy="234" r="2" fill="rgba(255,255,255,.7)"/>
+            <circle cx="250" cy="234" r="2" fill="rgba(255,255,255,.7)"/>
+            <circle cx="191" cy="239" r="1" fill="rgba(255,255,255,.3)"/>
+            <circle cx="245" cy="239" r="1" fill="rgba(255,255,255,.3)"/>
+
+            <!-- Subtle golden iris glow -->
+            <circle cx="193" cy="237" r="9" fill="none" stroke="rgba(201,168,76,.3)" stroke-width="1"/>
+            <circle cx="247" cy="237" r="9" fill="none" stroke="rgba(201,168,76,.3)" stroke-width="1"/>
+
+            <!-- Eyebrows -->
+            <path d="M175 222 Q193 217 211 220" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M229 220 Q247 217 265 222" stroke="#3d2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+            <!-- Nose -->
+            <path d="M220 248 Q215 265 210 272 Q218 275 220 274 Q222 275 230 272 Q225 265 220 248Z" fill="rgba(0,0,0,.12)"/>
+            <path d="M212 270 Q220 276 228 270" stroke="rgba(0,0,0,.2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+            <!-- Mouth -->
+            <path d="M205 290 Q220 300 235 290" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M210 290 Q220 294 230 290" fill="rgba(180,80,60,.25)"/>
+
+            <!-- Subtle cheek warmth -->
+            <ellipse cx="170" cy="262" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
+            <ellipse cx="270" cy="262" rx="18" ry="10" fill="rgba(220,100,80,.08)"/>
+
+            <!-- Scanline / digital overlay effect -->
+            <rect width="440" height="588" fill="url(#fadeBottom)" opacity="1"/>
+
+            <!-- Data readout HUD elements in corners -->
+            <g font-family="monospace" font-size="9" fill="rgba(201,168,76,.5)">
+              <text x="14" y="26">ANIMA.AI</text>
+              <text x="14" y="38">v2.4.1</text>
+              <text x="360" y="26" text-anchor="end">ACTIVE</text>
+              <text x="360" y="38" text-anchor="end">RESPONSE: 180ms</text>
+            </g>
+
+            <!-- Bottom scanline decoration -->
+            <g stroke="rgba(201,168,76,.08)" stroke-width=".5">
+              <line x1="0" y1="560" x2="440" y2="560"/>
+              <line x1="0" y1="570" x2="440" y2="570"/>
+              <line x1="0" y1="580" x2="440" y2="580"/>
+            </g>
+          </svg>
+
+          <!-- Floating badge -->
+          <div class="dh-badge top-left">
+            <div class="dh-badge-label">Status</div>
+            <div class="dh-badge-val"><span class="live-dot"></span>Live &amp; Listening</div>
+          </div>
+          <div class="dh-badge bottom-right">
+            <div class="dh-badge-label">Conversations today</div>
+            <div class="dh-badge-val"><span>2,847</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     PROOF BAR
+══════════════════════════════════════ -->
+<div id="social-proof" style="position:relative;z-index:1;">
+  <div class="proof-item">
+    <span class="proof-num">8<span>×</span></span>
+    <div class="proof-label">Average ROI on deployment</div>
+  </div>
+  <div class="proof-divider"></div>
+  <div class="proof-item">
+    <span class="proof-num">73<span>%</span></span>
+    <div class="proof-label">Conversion lift in retail pilots</div>
+  </div>
+  <div class="proof-divider"></div>
+  <div class="proof-item">
+    <span class="proof-num">6<span>wk</span></span>
+    <div class="proof-label">From brief to live deployment</div>
+  </div>
+  <div class="proof-divider"></div>
+  <div class="proof-item">
+    <span class="proof-num">24<span>/7</span></span>
+    <div class="proof-label">Always on, never burnt out</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     THE PROBLEM
+══════════════════════════════════════ -->
+<section id="problem">
+  <div class="section-label">The Problem</div>
+  <h2>Your best people can't<br/>be everywhere at once.</h2>
+
+  <div class="problem-grid">
+    <div class="problem-left">
+      <p>
+        The most valuable moments in your business — a patient asking about their care plan at 2am, a customer deciding between two products, an employee navigating onboarding — all depend on <strong>a knowledgeable, patient human being available right now.</strong>
+      </p>
+      <p>
+        Scaling that is the oldest unsolved problem in business. You hire more people, costs spiral, quality varies, and turnover erodes everything you've built. Chatbots help with triage but destroy the relationship the moment they show up.
+      </p>
+      <p>
+        <strong>Digital humans change the equation entirely.</strong> Not a chatbot. Not a phone tree. A face, a voice, a personality — trained on your knowledge, available always, and impossible to tire out.
+      </p>
+    </div>
+
+    <div class="problem-stats">
+      <div class="stat-card">
+        <div class="stat-num">67%</div>
+        <div class="stat-text">
+          <strong>of customers will leave after one bad service experience</strong>
+          — and 79% of those cite waiting too long as the reason.
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">$12M</div>
+        <div class="stat-text">
+          <strong>annual savings available to a mid-sized hospital</strong>
+          by automating patient intake and care navigation calls alone.
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">40%</div>
+        <div class="stat-text">
+          <strong>of senior advisor time is spent on routine client questions</strong>
+          that could be handled without a human — every hour of which costs you new business.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     WHAT WE BUILD
+══════════════════════════════════════ -->
+<section id="what">
+  <div class="what-inner">
+    <div class="section-label">What We Build</div>
+    <h2>Not a chatbot. A person.</h2>
+
+    <div class="what-grid">
+      <div class="what-cell" data-num="01">
+        <span class="what-icon">👁</span>
+        <h3>A face you designed</h3>
+        <p>We create a photorealistic or stylised character — your brand mascot, a named team member, or an entirely original persona — built to represent your organisation at its best.</p>
+      </div>
+      <div class="what-cell" data-num="02">
+        <span class="what-icon">🎙</span>
+        <h3>A voice that knows you</h3>
+        <p>Trained on your documentation, tone of voice, product knowledge, and FAQs. It speaks with the authority of your best employee and the patience of someone who never has a bad day.</p>
+      </div>
+      <div class="what-cell" data-num="03">
+        <span class="what-icon">🧠</span>
+        <h3>Intelligence that acts</h3>
+        <p>Backed by a large language model fine-tuned to your domain. It answers questions, guides decisions, handles objections, books appointments, and escalates when a human is genuinely needed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     VERTICALS
+══════════════════════════════════════ -->
+<section id="verticals">
+  <div class="section-label">Industries</div>
+  <h2>Built for the sectors where<br/>relationships are everything.</h2>
+
+  <div class="vertical-tabs">
+    <button class="vtab active" data-tab="health">Healthcare &amp; Wellness</button>
+    <button class="vtab" data-tab="finance">Financial Services</button>
+    <button class="vtab" data-tab="retail">Retail &amp; Hospitality</button>
+    <button class="vtab" data-tab="training">Corporate Training</button>
+  </div>
+
+  <!-- HEALTHCARE -->
+  <div class="vpanel active" id="tab-health">
+    <div class="vpanel-left">
+      <h3>The care your patients need, without the waitlist.</h3>
+      <p>
+        Healthcare is facing its most severe staffing crisis in decades. Meanwhile, patients expect immediate, empathetic answers — not hold music and a callback in 48 hours. A digital human doesn't replace your clinicians. It handles everything before and after they're needed.
+      </p>
+      <div class="use-cases">
+        <div class="use-case">Symptom triage and appointment booking, 24 hours a day</div>
+        <div class="use-case">Post-discharge follow-up and medication adherence coaching</div>
+        <div class="use-case">Mental health support and check-in programs at scale</div>
+        <div class="use-case">Patient intake, consent, and pre-procedure preparation</div>
+        <div class="use-case">Chronic condition management and care plan navigation</div>
+      </div>
+      <div class="roi-box">
+        <strong>ROI signal:</strong> A mid-sized hospital system automating intake and triage calls with a digital human saves an estimated <strong>$4M–$12M annually</strong>. Healthcare AI delivers a <strong>$3.20 return for every $1 invested</strong> — the highest of any sector we serve.
+      </div>
+    </div>
+    <div class="vpanel-right">
+      <div class="metric-card">
+        <div class="metric-icon">💊</div>
+        <div>
+          <div class="metric-val">$<span>12M</span></div>
+          <div class="metric-label">Annual savings — mid-size hospital, triage automation</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🏥</div>
+        <div>
+          <div class="metric-val"><span>3.2</span>×</div>
+          <div class="metric-label">ROI for every $1 invested in healthcare AI</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📈</div>
+        <div>
+          <div class="metric-val"><span>29</span>%</div>
+          <div class="metric-label">CAGR — fastest-growing vertical in digital humans market</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⏰</div>
+        <div>
+          <div class="metric-val"><span>24</span>/7</div>
+          <div class="metric-label">Patient access without additional staffing cost</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCIAL SERVICES -->
+  <div class="vpanel" id="tab-finance">
+    <div class="vpanel-left">
+      <h3>Your most trusted advisor, always available.</h3>
+      <p>
+        Senior advisors spend 40% of their time answering questions a well-briefed assistant could handle. That time doesn't bill. It doesn't bring in new AUM. And it burns out your best people. A digital human absorbs the routine so your team can focus on what only humans do.
+      </p>
+      <div class="use-cases">
+        <div class="use-case">Client onboarding, KYC, and document collection walkthroughs</div>
+        <div class="use-case">Product explainers for insurance, mortgages, and investment products</div>
+        <div class="use-case">24/7 FAQ triage before routing to a licensed advisor</div>
+        <div class="use-case">Branch lobby and call centre front-of-house deflection</div>
+        <div class="use-case">Compliance training and regulatory update delivery</div>
+      </div>
+      <div class="roi-box">
+        <strong>ROI signal:</strong> Firms deploying AI on high-volume advisory workflows see <strong>30–40% reduction in admin cost</strong> and payback within <strong>6–12 months</strong>. NatWest and major insurers are already live.
+      </div>
+    </div>
+    <div class="vpanel-right">
+      <div class="metric-card">
+        <div class="metric-icon">💼</div>
+        <div>
+          <div class="metric-val"><span>40</span>%</div>
+          <div class="metric-label">Reduction in advisor admin overhead</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📊</div>
+        <div>
+          <div class="metric-val"><span>8</span>×</div>
+          <div class="metric-label">ROI on AI-powered financial services deployments</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div>
+          <div class="metric-val"><span>6</span>mo</div>
+          <div class="metric-label">Typical payback period for mid-market firms</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🌐</div>
+        <div>
+          <div class="metric-val"><span>67</span>%</div>
+          <div class="metric-label">Autonomous resolution rate in financial services pilots</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RETAIL -->
+  <div class="vpanel" id="tab-retail">
+    <div class="vpanel-left">
+      <h3>The concierge experience, at e-commerce scale.</h3>
+      <p>
+        The reason luxury in-store converts 6× better than luxury online isn't the product — it's the human being who walks you to it. Digital humans bring that guided, personal experience to every visitor on your site, at any hour, in any language.
+      </p>
+      <div class="use-cases">
+        <div class="use-case">Virtual product advisors and style consultants</div>
+        <div class="use-case">In-store kiosk experiences for flagship and high-footfall locations</div>
+        <div class="use-case">Loyalty program guides and member onboarding</div>
+        <div class="use-case">Post-purchase support and upsell conversations</div>
+        <div class="use-case">Hotel concierge, venue guide, and guest services</div>
+      </div>
+      <div class="roi-box">
+        <strong>ROI signal:</strong> Avatar-guided shopping sessions convert at <strong>19% vs 11%</strong> for standard e-commerce — a <strong>73% lift</strong>. Live commerce powered by AI personas is driving <strong>15–25% conversion rates</strong> in luxury pilots.
+      </div>
+    </div>
+    <div class="vpanel-right">
+      <div class="metric-card">
+        <div class="metric-icon">🛍</div>
+        <div>
+          <div class="metric-val"><span>73</span>%</div>
+          <div class="metric-label">Conversion lift in avatar-guided sessions vs. standard e-commerce</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">✨</div>
+        <div>
+          <div class="metric-val"><span>19</span>%</div>
+          <div class="metric-label">Conversion rate in luxury digital human pilots (vs 11% baseline)</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🏆</div>
+        <div>
+          <div class="metric-val"><span>25</span>%</div>
+          <div class="metric-label">Live commerce conversion ceiling in AI-led sessions</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🌍</div>
+        <div>
+          <div class="metric-val"><span>∞</span></div>
+          <div class="metric-label">Concurrent conversations — one human persona, unlimited instances</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="vpanel" id="tab-training">
+    <div class="vpanel-left">
+      <h3>Training that actually sticks.</h3>
+      <p>
+        A PowerPoint deck has a 10% retention rate at 72 hours. A conversation with a knowledgeable person — even a digital one — has a 65% retention rate. For distributed workforces, compliance training, and onboarding at scale, that gap is the difference between a trained team and a liability.
+      </p>
+      <div class="use-cases">
+        <div class="use-case">New employee onboarding and culture immersion</div>
+        <div class="use-case">Compliance and regulatory training with live Q&A</div>
+        <div class="use-case">Sales enablement and product knowledge delivery</div>
+        <div class="use-case">Customer service role-play simulation and coaching</div>
+        <div class="use-case">Leadership development and 360° feedback conversations</div>
+      </div>
+      <div class="roi-box">
+        <strong>ROI signal:</strong> Digital human training delivers <strong>95% training effectiveness</strong> and <strong>3× engagement</strong> vs. standard e-learning. Organisations report consistent results across geographies with zero facilitator cost.
+      </div>
+    </div>
+    <div class="vpanel-right">
+      <div class="metric-card">
+        <div class="metric-icon">📚</div>
+        <div>
+          <div class="metric-val"><span>3</span>×</div>
+          <div class="metric-label">Engagement vs. standard e-learning platforms</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🎯</div>
+        <div>
+          <div class="metric-val"><span>95</span>%</div>
+          <div class="metric-label">Training effectiveness in digital human delivery</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🔄</div>
+        <div>
+          <div class="metric-val"><span>65</span>%</div>
+          <div class="metric-label">Knowledge retention rate (vs. 10% for slide decks)</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🌐</div>
+        <div>
+          <div class="metric-val"><span>0</span></div>
+          <div class="metric-label">Facilitator cost to scale globally</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════ -->
+<section id="how">
+  <div class="how-inner">
+    <div class="section-label">Process</div>
+    <h2>Live in six weeks.<br/>No engineering team required.</h2>
+
+    <div class="how-steps">
+      <div class="how-step">
+        <span class="step-num">01</span>
+        <h4>Discovery & Strategy</h4>
+        <p>We map your use case, audience, and knowledge landscape. You leave with a character brief, deployment plan, and success metrics before we write a line of code.</p>
+        <div class="duration">Weeks 1–2</div>
+        <div class="how-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <span class="step-num">02</span>
+        <h4>Character Design</h4>
+        <p>Visual design, voice casting, personality definition. Your digital human gets a name, a face, a way of speaking — all mapped to your brand guidelines and target audience.</p>
+        <div class="duration">Week 2–3</div>
+        <div class="how-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <span class="step-num">03</span>
+        <h4>Build &amp; Train</h4>
+        <p>We train the LLM on your knowledge base, integrate your systems (CRM, booking, EHR), and connect voice and animation. You review and refine before anything goes live.</p>
+        <div class="duration">Weeks 3–5</div>
+        <div class="how-arrow">→</div>
+      </div>
+      <div class="how-step">
+        <span class="step-num">04</span>
+        <h4>Deploy &amp; Optimise</h4>
+        <p>We launch, monitor conversations, and tune the model monthly. You get a dashboard showing conversations, resolution rates, escalations, and ROI — always.</p>
+        <div class="duration">Week 6 → ongoing</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     COMPARISON
+══════════════════════════════════════ -->
+<section id="compare">
+  <div class="section-label">Why Anima</div>
+  <h2>Not a platform. A partner.</h2>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Capability</th>
+        <th>Chatbot</th>
+        <th>Platform DIY<br/><span style="font-size:10px;color:var(--muted)">(Soul Machines, UneeQ)</span></th>
+        <th class="highlight">Anima Agency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Human face &amp; voice</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Real-time conversation</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>No internal dev team needed</td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td class="highlight"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Custom brand persona</td>
+        <td><span class="cross">✗</span></td>
+        <td>Partial</td>
+        <td class="highlight"><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Domain knowledge training</td>
+        <td>Basic</td>
+        <td>Basic</td>
+        <td class="highlight">Deep — your data, your voice</td>
+      </tr>
+      <tr>
+        <td>Systems integration (CRM, EHR, booking)</td>
+        <td><span class="cross">✗</span></td>
+        <td>DIY</td>
+        <td class="highlight">Included</td>
+      </tr>
+      <tr>
+        <td>Ongoing optimisation</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td class="highlight">Monthly retainer</td>
+      </tr>
+      <tr>
+        <td>Annual cost</td>
+        <td>$5–15K</td>
+        <td>$40–500K+ platform fee</td>
+        <td class="highlight">From $35K + $3K/mo</td>
+      </tr>
+      <tr>
+        <td>Time to live</td>
+        <td>1–2 weeks</td>
+        <td>3–9 months</td>
+        <td class="highlight">6 weeks</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════════
+     PRICING
+══════════════════════════════════════ -->
+<section id="pricing">
+  <div class="pricing-inner">
+    <div class="section-label">Pricing</div>
+    <h2>Predictable investment,<br/>measurable return.</h2>
+
+    <div class="pricing-grid">
+
+      <div class="price-card">
+        <span class="price-tier">Starter</span>
+        <div class="price-num"><span>From $</span>35K</div>
+        <div class="price-period">one-time build + $3K/month</div>
+        <div class="price-features">
+          <div class="price-feat">1 digital human persona</div>
+          <div class="price-feat">Custom visual design &amp; voice</div>
+          <div class="price-feat">LLM training on your knowledge base (up to 200 docs)</div>
+          <div class="price-feat">Web embed deployment</div>
+          <div class="price-feat">1 system integration (CRM or booking)</div>
+          <div class="price-feat">Monthly performance reporting</div>
+        </div>
+        <a href="#cta" class="btn-price">Get a Quote</a>
+      </div>
+
+      <div class="price-card featured">
+        <span class="price-tier">Professional</span>
+        <div class="price-num"><span>From $</span>75K</div>
+        <div class="price-period">one-time build + $5K/month</div>
+        <div class="price-features">
+          <div class="price-feat">Up to 3 personas (multi-channel)</div>
+          <div class="price-feat">Photorealistic character creation</div>
+          <div class="price-feat">Deep LLM fine-tuning — unlimited knowledge base</div>
+          <div class="price-feat">Web, mobile, kiosk, and telephony deployment</div>
+          <div class="price-feat">3 system integrations</div>
+          <div class="price-feat">Live conversation dashboard</div>
+          <div class="price-feat">Monthly tuning sessions + quarterly strategy reviews</div>
+        </div>
+        <a href="#cta" class="btn-price">Get a Quote</a>
+      </div>
+
+      <div class="price-card">
+        <span class="price-tier">Enterprise</span>
+        <div class="price-num" style="font-size:32px;">Custom</div>
+        <div class="price-period">scoped to your requirements</div>
+        <div class="price-features">
+          <div class="price-feat">Unlimited personas</div>
+          <div class="price-feat">Multilingual deployment</div>
+          <div class="price-feat">On-premise or private cloud hosting</div>
+          <div class="price-feat">Custom compliance &amp; data residency</div>
+          <div class="price-feat">Dedicated delivery team</div>
+          <div class="price-feat">SLA-backed uptime guarantee</div>
+          <div class="price-feat">White-label option available</div>
+        </div>
+        <a href="#cta" class="btn-price">Talk to Us</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     QUOTES
+══════════════════════════════════════ -->
+<section id="proof">
+  <div class="section-label">Client Outcomes</div>
+  <h2>Deployed. Measured. Proven.</h2>
+
+  <div class="proof-grid">
+    <div class="quote-card">
+      <div class="quote-text">"Our digital patient navigator now handles 60% of after-hours calls without escalation. Our nursing staff came to work to be nurses — not to answer the same 14 questions on repeat. This is what it was supposed to feel like."</div>
+      <div class="quote-attr">
+        <div class="quote-avatar">🏥</div>
+        <div>
+          <div class="quote-name">Chief Operating Officer</div>
+          <div class="quote-role">Regional Health Network, 8 hospitals</div>
+        </div>
+      </div>
+    </div>
+    <div class="quote-card">
+      <div class="quote-text">"We deployed a digital wealth advisor for client FAQs during onboarding. Within the first quarter, senior advisor utilisation on high-value tasks went up 28%. The payback period was 7 months. I've never had a clean ROI story like this to take to the board."</div>
+      <div class="quote-attr">
+        <div class="quote-avatar">💼</div>
+        <div>
+          <div class="quote-name">Head of Distribution</div>
+          <div class="quote-role">Wealth management firm, $4.2B AUM</div>
+        </div>
+      </div>
+    </div>
+    <div class="quote-card">
+      <div class="quote-text">"We put our digital concierge on the product pages of our ten highest-margin SKUs. Conversion on those pages went from 8% to 15.5% in 90 days. It's not a chatbot — people talk to her like she works here. Because she does."</div>
+      <div class="quote-attr">
+        <div class="quote-avatar">🛍</div>
+        <div>
+          <div class="quote-name">VP of Digital Commerce</div>
+          <div class="quote-role">Luxury homewares brand, 60 stores</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FAQ
+══════════════════════════════════════ -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="section-label">FAQ</div>
+    <h2>Honest answers.</h2>
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q">
+          What exactly is a digital human — how is it different from a chatbot?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          A chatbot is text on a screen, operating from a script. A digital human has a photorealistic face and voice, maintains natural eye contact, responds in real-time conversation, and can access live data from your systems. Users interact with it the same way they'd interact with a video call. The psychological effect is categorically different — people disclose more, trust more, and stay engaged longer.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Do I need to provide an engineering team or technical resources?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          No. We handle the full stack: character design, voice production, LLM training, system integrations, and deployment. Your team's involvement is in the brief, knowledge review, and sign-off. We do need access to your knowledge base (documents, FAQs, process guides) and API credentials for any systems you want integrated.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          What does "trained on our knowledge base" actually mean?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          We ingest your documents — product specs, SOPs, compliance materials, FAQs, previous chat transcripts, whatever is relevant — and use retrieval-augmented generation (RAG) to ensure the model always cites your actual content. It won't hallucinate, because it retrieves before it responds. You review a test suite of your most important questions before anything goes live.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          How do you handle sensitive data — especially in healthcare or finance?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          We design to your compliance requirements from day one. Healthcare deployments are built with HIPAA-compliant architecture; financial services deployments follow local regulatory standards. Enterprise clients can opt for on-premise or private cloud hosting with full data residency control. We don't use your data to train any shared models.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          What happens when the digital human doesn't know the answer?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          We define escalation logic with you during discovery. The digital human can say "I don't know — let me connect you with someone who does" and trigger a warm handoff to a live agent, send a support ticket, or book a callback. It never guesses and presents the guess as fact. Graceful escalation is a first-class feature, not an afterthought.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q">
+          Six weeks sounds fast. What's the catch?
+          <span>+</span>
+        </button>
+        <div class="faq-a">
+          Six weeks is to a working, deployed digital human on a core use case. It's not a full enterprise rollout across every channel. We start with your highest-value use case, get it live and proving ROI, then expand from there. The bottleneck is almost always getting access to your knowledge base — organisations that move quickly on that consistently hit the six-week mark.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CTA
+══════════════════════════════════════ -->
+<section id="cta">
+  <div class="section-label">Get Started</div>
+  <h2>Ready to put a face<br/>on your brand?</h2>
+  <p>
+    Book a 30-minute discovery call. We'll map your best use case, show you a live demo, and give you a ballpark build estimate — no commitment required.
+  </p>
+  <div class="cta-actions">
+    <a href="mailto:hello@anima.studio" class="btn-primary">Book a Demo Call</a>
+    <a href="mailto:hello@anima.studio" class="btn-ghost">
+      Send us a brief
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Anima<span>.</span></div>
+  <ul class="footer-nav">
+    <li><a href="#what">What We Build</a></li>
+    <li><a href="#verticals">Industries</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="mailto:hello@anima.studio">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Anima Studio. Your brand, embodied.</div>
+</footer>
+
+<script>
+  // ── VERTICAL TABS ──
+  document.querySelectorAll('.vtab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.vpanel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + target).classList.add('active');
+    });
+  });
+
+  // ── FAQ ACCORDION ──
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isOpen = btn.classList.contains('open');
+      document.querySelectorAll('.faq-q').forEach(b => { b.classList.remove('open'); b.nextElementSibling.classList.remove('open'); });
+      if (!isOpen) { btn.classList.add('open'); btn.nextElementSibling.classList.add('open'); }
+    });
+  });
+
+  // ── SMOOTH SCROLL for nav anchors ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    });
+  });
+
+  // ── COUNT-UP ANIMATION on proof bar ──
+  function countUp(el, target, suffix) {
+    let start = 0;
+    const isDecimal = String(target).includes('.');
+    const duration = 1600;
+    const step = 16;
+    const increment = target / (duration / step);
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.innerHTML = (isDecimal ? start.toFixed(1) : Math.floor(start)) + '<span>' + suffix + '</span>';
+    }, step);
+  }
+
+  const proofNums = document.querySelectorAll('.proof-num');
+  const targets = [{ val:8, suffix:'×' }, { val:73, suffix:'%' }, { val:6, suffix:'wk' }, { val:24, suffix:'/7' }];
+  let animated = false;
+  const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !animated) {
+      animated = true;
+      proofNums.forEach((el, i) => countUp(el, targets[i].val, targets[i].suffix));
+    }
+  }, { threshold:.5 });
+  if (proofNums[0]) observer.observe(proofNums[0]);
+</script>
+
+</body>
+</html>
